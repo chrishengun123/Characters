@@ -21,6 +21,8 @@ func die() -> void:
 func chase_player() -> void:
 	if player:
 		velocity = position.direction_to(player.velocity).normalized() * speed
+		#platformer alternative
+		#velocity.x = position.direction_to(player.velocity).normalized().x * speed
 		moving = true
 	else:
 		velocity = Vector2.ZERO

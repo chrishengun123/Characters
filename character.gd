@@ -3,7 +3,9 @@ class_name Character
 ##The base class for all characters. [Player] and [Enemy] have this class as their default. To use specialized character classes, change their export class.
 
 ##Emitted when the character's health changes.
-signal health_changed(character:Character)
+signal health_changed(character:Character, amount:int)
+##Emitted when the character takes damage.
+signal damaged(character:Character, amount:int)
 ##Emitted when the character dies.
 signal death(character:Character)
 ##Emitted when the character moves.
@@ -77,8 +79,9 @@ var enemies:Array[Enemy]:
 			else:
 				modulate = Color.YELLOW
 				hit_flash_timer.start()
+		var delta:int = x - health
 		health = clamp(x, 0, max_health)
-		health_changed.emit()
+		health_changed.emit(self, delta)
 		if health <= 0:
 			die()
 
@@ -130,6 +133,7 @@ func damage(amount:int, pierce:bool = false, true_damage:bool = false) -> void:
 			return
 	if not true_damage:
 		amount = max(0, attack-defence-(attack*defence_percent))
+	damaged.emit(self, amount)
 	if block > 0 and not pierce:
 		amount = max(0, amount - block)
 		block -= amount
